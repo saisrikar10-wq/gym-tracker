@@ -41,6 +41,15 @@ const glowMat = new THREE.MeshPhysicalMaterial({
   color: '#0aa8ff', emissive: '#0077ff', emissiveIntensity: 0.6, roughness: 0.38, sheen: 0.4, sheenColor: '#7fdcff',
   clearcoat: 0.4, clearcoatRoughness: 0.3,
 });
+// The anatomy model has neighbouring muscles (e.g. the oblique's top edge) poking a few mm
+// through others. Pull the lit muscle's depth ~1.3 cm toward the camera so those slivers
+// can't show through it. Screen position is unchanged: only the depth test moves.
+glowMat.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader.replace(
+    '#include <project_vertex>',
+    '#include <project_vertex>\ngl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz) * 0.007, 1.0);'
+  );
+};
 
 export default function BodyViewer({ selected, onSelect, onReady, onError }) {
   const hostRef = useRef(null);
