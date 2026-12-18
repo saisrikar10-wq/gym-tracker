@@ -9,6 +9,9 @@ import '@fontsource/space-grotesk/700.css';
 import './styles.css';
 import App from './App';
 import { requestPersistence } from './db';
+import { applyTheme } from './theme';
+
+applyTheme();
 
 requestPersistence();
 

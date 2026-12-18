@@ -33,7 +33,7 @@ export default function BodyPage() {
           <h1 className="title" style={{ marginTop: 6 }}>Your body</h1>
         </div>
         <div className="row" style={{ gap: 12 }}>
-          <span className="row muted small" style={{ gap: 6 }}><SpinIcon stroke="#FF5A36" />Drag to spin</span>
+          <span className="row muted small" style={{ gap: 6 }}><SpinIcon style={{ stroke: 'var(--accent)' }} />Drag to spin</span>
           <Link to="/settings" className="icon-btn" aria-label="Settings and backup"><GearIcon /></Link>
         </div>
       </header>

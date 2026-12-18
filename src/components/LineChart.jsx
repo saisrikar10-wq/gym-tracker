@@ -13,13 +13,13 @@ export default function LineChart({ points, height = 90, label }) {
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={label} style={{ display: 'block', overflow: 'visible' }}>
       <defs>
         <linearGradient id="lc" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FF5A36" stopOpacity=".35" />
-          <stop offset="1" stopColor="#FF5A36" stopOpacity="0" />
+          <stop offset="0" style={{ stopColor: 'var(--accent)' }} stopOpacity=".35" />
+          <stop offset="1" style={{ stopColor: 'var(--accent)' }} stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${line} L${last[0]} ${H} L${xy[0][0]} ${H} Z`} fill="url(#lc)" />
-      <path d={line} fill="none" stroke="#FF5A36" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      <circle cx={last[0]} cy={last[1]} r="5" fill="#0B0B0E" stroke="#FF5A36" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      <path d={line} fill="none" style={{ stroke: 'var(--accent)' }} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={last[0]} cy={last[1]} r="5" fill="#0B0B0E" style={{ stroke: 'var(--accent)' }} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

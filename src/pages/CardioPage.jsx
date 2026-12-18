@@ -56,7 +56,7 @@ export default function CardioPage() {
   }
 
   return (
-    <main className="page" style={{ background: 'radial-gradient(90% 40% at 30% 10%, #1c1115 0%, rgba(11,11,14,0) 65%)' }}>
+    <main className="page" style={{ background: 'radial-gradient(90% 40% at 30% 10%, var(--glow-bg) 0%, rgba(11,11,14,0) 65%)' }}>
       <header className="row between" style={{ alignItems: 'flex-end' }}>
         <div>
           <div className="eyebrow">This week</div>
@@ -69,7 +69,7 @@ export default function CardioPage() {
       </header>
 
       {timer && (
-        <section className="card row" style={{ borderColor: 'var(--accent)', boxShadow: '0 0 24px rgba(255,90,54,.15)' }}>
+        <section className="card row" style={{ borderColor: 'var(--accent)', boxShadow: '0 0 24px rgba(var(--accent-rgb),.15)' }}>
           <div className="grow">
             <div className="muted small">{timer.type} in progress</div>
             <div style={{ font: "700 30px 'Space Grotesk', sans-serif", color: 'var(--accent)' }}>{formatDuration((Date.now() - timer.start) / 1000)}</div>
@@ -87,8 +87,8 @@ export default function CardioPage() {
         <button onClick={() => setGoalOpen(true)} aria-label={`${weekMin} of ${goal} minutes this week. Change goal`} style={{ position: 'relative', width: 136, height: 136, flex: 'none', background: 'none', border: 0, padding: 0 }}>
           <svg width="136" height="136" viewBox="0 0 136 136" aria-hidden="true">
             <circle cx="68" cy="68" r={R} fill="none" stroke="#24242c" strokeWidth="12" />
-            <circle cx="68" cy="68" r={R} fill="none" stroke="#FF5A36" strokeWidth="12" strokeLinecap="round"
-              strokeDasharray={`${frac * C} ${C}`} transform="rotate(-90 68 68)" style={{ filter: 'drop-shadow(0 0 6px rgba(255,90,54,.5))', transition: 'stroke-dasharray .6s' }} />
+            <circle cx="68" cy="68" r={R} fill="none" style={{ stroke: 'var(--accent)', filter: 'drop-shadow(0 0 6px rgba(var(--accent-rgb),.5))', transition: 'stroke-dasharray .6s' }} strokeWidth="12" strokeLinecap="round"
+              strokeDasharray={`${frac * C} ${C}`} transform="rotate(-90 68 68)" />
           </svg>
           <span style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             <b style={{ font: "700 30px 'Space Grotesk', sans-serif", lineHeight: 1 }}>{weekMin}</b>
@@ -125,7 +125,7 @@ export default function CardioPage() {
         {shown.length === 0 && <div className="empty">No {filter === 'All' ? 'cardio' : filter.toLowerCase()} sessions yet. Tap Start to time one, or + to log one.</div>}
         {shown.map((c) => (
           <div key={c.id} className="item">
-            <div style={{ width: 40, height: 40, borderRadius: 11, background: '#2a1410', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 11px 'Space Grotesk', sans-serif", flex: 'none' }}>
+            <div style={{ width: 40, height: 40, borderRadius: 11, background: 'var(--accent-dim)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 11px 'Space Grotesk', sans-serif", flex: 'none' }}>
               {badge(c.type)}
             </div>
             <div className="grow">

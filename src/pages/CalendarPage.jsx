@@ -101,7 +101,7 @@ export default function CalendarPage() {
         <div className="legend">
           <span><i style={{ background: 'var(--accent)' }} />Weights</span>
           <span><i style={{ background: 'var(--peach)' }} />Cardio</span>
-          <span><i style={{ background: '#5a2418' }} />Went (no log)</span>
+          <span><i style={{ background: 'var(--accent-dim)' }} />Went (no log)</span>
           <span><i style={{ border: '2px solid var(--text)' }} />Today</span>
         </div>
       </section>
@@ -114,7 +114,7 @@ export default function CalendarPage() {
         </div>
         <div className="heat" style={{ gridTemplateColumns: 'repeat(22, minmax(0, 1fr))' }} role="img" aria-label="How often you trained over the last 22 weeks">
           {heat.map((h) => (
-            <div key={h.k} style={{ background: h.lvl < 0 ? 'transparent' : ['#1d1d24', '#5a2418', '#b83f22', '#ff5a36'][h.lvl] }} />
+            <div key={h.k} style={{ background: h.lvl < 0 ? 'transparent' : ['#1d1d24', 'var(--accent-dim)', 'var(--accent-mid)', 'var(--accent)'][h.lvl] }} />
           ))}
         </div>
       </section>

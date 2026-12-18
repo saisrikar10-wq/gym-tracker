@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { cssVar } from '../theme';
 
 const MODEL_URL = './body.glb';
 let modelPromise = null;
@@ -37,7 +38,7 @@ const muscleMat = new THREE.MeshPhysicalMaterial({
 const deepMat = new THREE.MeshPhysicalMaterial({ color: '#7c1d16', roughness: 0.45, sheen: 0.6, sheenColor: '#ff8a78' });
 const boneMat = new THREE.MeshStandardMaterial({ color: '#cfc6b6', roughness: 0.7 });
 const glowMat = new THREE.MeshPhysicalMaterial({
-  color: '#0aa8ff', emissive: '#0077ff', emissiveIntensity: 0.6, roughness: 0.35, sheen: 0.6, sheenColor: '#7fdcff',
+  color: '#0aa8ff', emissive: '#0077ff', emissiveIntensity: 0.6, roughness: 0.38, sheen: 0.4, sheenColor: '#7fdcff',
   clearcoat: 0.4, clearcoatRoughness: 0.3,
 });
 
@@ -152,6 +153,15 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
         cb.current.onError && cb.current.onError(e);
       });
 
+    function applyThemeColour() {
+      const c = new THREE.Color(cssVar('--sel') || '#f5b935');
+      glowMat.color.copy(c).multiplyScalar(0.62);
+      glowMat.emissive.copy(c).multiplyScalar(0.5);
+      glowMat.sheenColor.copy(c).lerp(new THREE.Color('#ffffff'), 0.5);
+    }
+    applyThemeColour();
+    window.addEventListener('themechange', applyThemeColour);
+
     function applySelection(sel) {
       for (const [g, meshes] of Object.entries(groups)) {
         meshes.forEach((m) => (m.material = g === sel ? glowMat : muscleMat));
@@ -187,7 +197,7 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
       raf = requestAnimationFrame(loop);
       if (document.hidden) return;
       const t = clock.getElapsedTime();
-      glowMat.emissiveIntensity = 0.45 + Math.sin(t * 3) * 0.18;
+      glowMat.emissiveIntensity = 0.28 + Math.sin(t * 3) * 0.12;
       if (intro) {
         const k = Math.min(1, (performance.now() - intro.start) / 2600);
         const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -212,6 +222,7 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
       ro.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
+      window.removeEventListener('themechange', applyThemeColour);
       controls.dispose();
       envTex.dispose();
       pmrem.dispose();

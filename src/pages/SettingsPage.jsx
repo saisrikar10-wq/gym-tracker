@@ -2,11 +2,13 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportBackup, importBackup, today } from '../db';
 import { BackIcon } from '../components/Icons';
+import { THEMES, getTheme, applyTheme } from '../theme';
 
 export default function SettingsPage() {
   const navigate = useNavigate();
   const fileRef = useRef(null);
   const [msg, setMsg] = useState('');
+  const [theme, setTheme] = useState(getTheme());
 
   async function save() {
     const blob = await exportBackup();
@@ -35,6 +37,22 @@ export default function SettingsPage() {
     <main className="page">
       <div className="row"><button className="icon-btn" aria-label="Back" onClick={() => navigate(-1)}><BackIcon /></button></div>
       <h1 className="title">Settings</h1>
+
+      <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <h2 style={{ fontSize: 17 }}>Colours</h2>
+        <div className="list">
+          {THEMES.map((t) => (
+            <button key={t.id} className={'item' + (theme === t.id ? ' on' : '')} aria-pressed={theme === t.id}
+              onClick={() => { applyTheme(t.id); setTheme(t.id); }}>
+              <span className="row" style={{ gap: 6 }}>
+                {t.swatch.map((c) => <span key={c} style={{ width: 22, height: 22, borderRadius: 7, background: c }} />)}
+              </span>
+              <span className="grow name">{t.name}</span>
+              {theme === t.id && <span className="small" style={{ color: 'var(--accent-soft)', fontWeight: 700 }}>In use</span>}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2 style={{ fontSize: 17 }}>Backup</h2>
