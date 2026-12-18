@@ -1,19 +1,18 @@
-// Colour schemes. The muscles stay red in every scheme; the accent and the
-// "tapped muscle" colour change.
+// Colour schemes. Muscles are always white; a tapped muscle takes the app's main colour.
 export const THEMES = [
-  { id: 'crimson', name: 'Crimson', swatch: ['#D7333A', '#FFFFFF'] },
-  { id: 'ember', name: 'Ember', swatch: ['#FF5A36', '#FFD166'] },
-  { id: 'mono', name: 'Mono', swatch: ['#E8E8EC', '#FFFFFF'] },
+  { id: 'orange', name: 'Orange', swatch: ['#FF5A36'] },
+  { id: 'crimson', name: 'Crimson', swatch: ['#D7333A'] },
 ];
-const KEY = 'gym-theme';
+const KEY = 'gym-theme-v2';
 
 export function getTheme() {
   const t = localStorage.getItem(KEY);
-  return THEMES.some((x) => x.id === t) ? t : 'crimson';
+  return THEMES.some((x) => x.id === t) ? t : 'orange';
 }
 
 export function applyTheme(id = getTheme()) {
   localStorage.setItem(KEY, id);
+  localStorage.removeItem('gym-theme');
   document.documentElement.dataset.theme = id;
   window.dispatchEvent(new Event('themechange'));
 }

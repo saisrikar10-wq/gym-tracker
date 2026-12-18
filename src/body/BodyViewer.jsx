@@ -32,10 +32,10 @@ function groupOf(name) {
 }
 
 const muscleMat = new THREE.MeshPhysicalMaterial({
-  color: '#a3271d', roughness: 0.4, metalness: 0, sheen: 0.8, sheenRoughness: 0.45, sheenColor: '#ff9c8a',
+  color: '#8f8580', roughness: 0.42, metalness: 0, sheen: 0.7, sheenRoughness: 0.5, sheenColor: '#ffd8c8',
   clearcoat: 0.15, clearcoatRoughness: 0.6,
 });
-const deepMat = new THREE.MeshPhysicalMaterial({ color: '#7c1d16', roughness: 0.45, sheen: 0.6, sheenColor: '#ff8a78' });
+const deepMat = new THREE.MeshPhysicalMaterial({ color: '#6f6662', roughness: 0.5, sheen: 0.5, sheenColor: '#ffd8c8' });
 const boneMat = new THREE.MeshStandardMaterial({ color: '#cfc6b6', roughness: 0.7 });
 const glowMat = new THREE.MeshPhysicalMaterial({
   color: '#0aa8ff', emissive: '#0077ff', emissiveIntensity: 0.6, roughness: 0.38, sheen: 0.4, sheenColor: '#7fdcff',
@@ -155,9 +155,8 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
 
     function applyThemeColour() {
       const c = new THREE.Color(cssVar('--sel') || '#f5b935');
-      const light = c.getHSL({ h: 0, s: 0, l: 0 }).l > 0.9;
-      glowMat.color.copy(c).multiplyScalar(light ? 0.9 : 0.62);
-      glowMat.emissive.copy(c).multiplyScalar(light ? 0.65 : 0.5);
+      glowMat.color.copy(c);
+      glowMat.emissive.copy(c).multiplyScalar(0.75);
       glowMat.sheenColor.copy(c).lerp(new THREE.Color('#ffffff'), 0.5);
     }
     applyThemeColour();
@@ -200,7 +199,7 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
       raf = requestAnimationFrame(loop);
       if (document.hidden) return;
       const t = clock.getElapsedTime();
-      glowMat.emissiveIntensity = 0.28 + Math.sin(t * 3) * 0.12;
+      glowMat.emissiveIntensity = 0.45 + Math.sin(t * 3) * 0.18;
       if (intro) {
         const k = Math.min(1, (performance.now() - intro.start) / 2600);
         const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
