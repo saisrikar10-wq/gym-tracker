@@ -31,13 +31,13 @@ function groupOf(name) {
 }
 
 const muscleMat = new THREE.MeshPhysicalMaterial({
-  color: '#8f8580', roughness: 0.42, metalness: 0, sheen: 0.7, sheenRoughness: 0.5, sheenColor: '#ffd8c8',
+  color: '#a3271d', roughness: 0.4, metalness: 0, sheen: 0.8, sheenRoughness: 0.45, sheenColor: '#ff9c8a',
   clearcoat: 0.15, clearcoatRoughness: 0.6,
 });
-const deepMat = new THREE.MeshPhysicalMaterial({ color: '#6f6662', roughness: 0.5, sheen: 0.5, sheenColor: '#ffd8c8' });
+const deepMat = new THREE.MeshPhysicalMaterial({ color: '#7c1d16', roughness: 0.45, sheen: 0.6, sheenColor: '#ff8a78' });
 const boneMat = new THREE.MeshStandardMaterial({ color: '#cfc6b6', roughness: 0.7 });
 const glowMat = new THREE.MeshPhysicalMaterial({
-  color: '#ff5a36', emissive: '#ff3010', emissiveIntensity: 0.55, roughness: 0.35, sheen: 1, sheenColor: '#ffb199',
+  color: '#0aa8ff', emissive: '#0077ff', emissiveIntensity: 0.6, roughness: 0.35, sheen: 0.6, sheenColor: '#7fdcff',
   clearcoat: 0.4, clearcoatRoughness: 0.3,
 });
 
