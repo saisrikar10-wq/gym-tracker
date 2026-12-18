@@ -126,7 +126,7 @@ function Progress({ ex, sets }) {
     <section className="card">
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <span className="muted" style={{ fontSize: 13 }}>{ex.name} · current level</span>
-        {delta && <span className="small" style={{ color: delta.startsWith('+') ? 'var(--peach)' : 'var(--accent-soft)', fontWeight: 600 }}>{delta} since start</span>}
+        {delta && <span className="small" style={{ color: delta.startsWith('+') ? 'var(--accent)' : 'var(--accent-soft)', fontWeight: 600 }}>{delta} since start</span>}
       </div>
       <div style={{ font: "700 32px 'Space Grotesk', sans-serif", margin: '4px 0 2px' }}>{last ? formatSet(ex, last) : 'No sets yet'}</div>
       {pr && <div className="muted small" style={{ marginBottom: 10 }}>Best ever: {formatSet(ex, pr)}</div>}
@@ -177,7 +177,7 @@ function LogSet({ ex }) {
     <form className="card" onSubmit={save}>
       <div className="row between" style={{ marginBottom: 10 }}>
         <span className="muted small">Log a set · <b style={{ color: 'var(--text)' }}>{ex.name}</b></span>
-        {flash && <span className="small" style={{ color: flash.startsWith('New') ? 'var(--peach)' : 'var(--muted)', fontWeight: 700 }}>{flash}</span>}
+        {flash && <span className="small" style={{ color: flash.startsWith('New') ? 'var(--accent)' : 'var(--muted)', fontWeight: 700 }}>{flash}</span>}
       </div>
       <div className="row" style={{ alignItems: 'flex-end', gap: 8 }}>
         {isTime ? (

@@ -49,7 +49,7 @@ export default function CalendarPage() {
     for (let i = 0; i < 22 * 7; i++) {
       const k = addDays(start, i);
       const a = map[k];
-      const lvl = k > t ? -1 : !a ? 0 : a.weights && a.cardio ? 3 : a.weights || a.cardio ? 2 : 1;
+      const lvl = k > t ? -1 : a ? 1 : 0;
       out.push({ k, lvl });
     }
     return out;
@@ -99,9 +99,7 @@ export default function CalendarPage() {
           })}
         </div>
         <div className="legend">
-          <span><i style={{ background: 'var(--accent)' }} />Weights</span>
-          <span><i style={{ background: 'var(--peach)' }} />Cardio</span>
-          <span><i style={{ background: 'var(--accent-dim)' }} />Went (no log)</span>
+          <span><i style={{ background: 'var(--accent)' }} />Gym day</span>
           <span><i style={{ border: '2px solid var(--text)' }} />Today</span>
         </div>
       </section>
@@ -114,7 +112,7 @@ export default function CalendarPage() {
         </div>
         <div className="heat" style={{ gridTemplateColumns: 'repeat(22, minmax(0, 1fr))' }} role="img" aria-label="How often you trained over the last 22 weeks">
           {heat.map((h) => (
-            <div key={h.k} style={{ background: h.lvl < 0 ? 'transparent' : ['#1d1d24', 'var(--accent-dim)', 'var(--accent-mid)', 'var(--accent)'][h.lvl] }} />
+            <div key={h.k} style={{ background: h.lvl < 0 ? 'transparent' : ['#1d1d24', 'var(--accent)'][h.lvl] }} />
           ))}
         </div>
       </section>
@@ -163,7 +161,7 @@ function DayDetail({ date, activity }) {
       ))}
       {info && info.cardio.map((c) => (
         <div key={c.id} className="row between" style={{ minHeight: 30 }}>
-          <span><span style={{ color: 'var(--peach)', fontWeight: 700 }}>Cardio</span> · {c.type}</span>
+          <span><span style={{ color: 'var(--accent)', fontWeight: 700 }}>Cardio</span> · {c.type}</span>
           <span className="muted small">{c.minutes} min{c.distance ? ` · ${c.distance} km` : ''}</span>
         </div>
       ))}

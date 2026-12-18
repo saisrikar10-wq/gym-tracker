@@ -1,8 +1,5 @@
 // Colour schemes. Muscles are always white; a tapped muscle takes the app's main colour.
-export const THEMES = [
-  { id: 'orange', name: 'Orange', swatch: ['#FF5A36'] },
-  { id: 'crimson', name: 'Crimson', swatch: ['#D7333A'] },
-];
+export const THEMES = [{ id: 'orange', name: 'Orange' }];
 const KEY = 'gym-theme-v2';
 
 export function getTheme() {
