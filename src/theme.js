@@ -1,7 +1,7 @@
 // Colour schemes. The muscles stay red in every scheme; the accent and the
 // "tapped muscle" colour change.
 export const THEMES = [
-  { id: 'crimson', name: 'Crimson & Gold', swatch: ['#D7333A', '#F5B935'] },
+  { id: 'crimson', name: 'Crimson', swatch: ['#D7333A', '#FFFFFF'] },
   { id: 'ember', name: 'Ember', swatch: ['#FF5A36', '#FFD166'] },
   { id: 'mono', name: 'Mono', swatch: ['#E8E8EC', '#FFFFFF'] },
 ];

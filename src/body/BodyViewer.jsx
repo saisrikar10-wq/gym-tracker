@@ -155,8 +155,9 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
 
     function applyThemeColour() {
       const c = new THREE.Color(cssVar('--sel') || '#f5b935');
-      glowMat.color.copy(c).multiplyScalar(0.62);
-      glowMat.emissive.copy(c).multiplyScalar(0.5);
+      const light = c.getHSL({ h: 0, s: 0, l: 0 }).l > 0.9;
+      glowMat.color.copy(c).multiplyScalar(light ? 0.9 : 0.62);
+      glowMat.emissive.copy(c).multiplyScalar(light ? 0.65 : 0.5);
       glowMat.sheenColor.copy(c).lerp(new THREE.Color('#ffffff'), 0.5);
     }
     applyThemeColour();
@@ -183,7 +184,9 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
       const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(p, camera);
       // Hit everything so bones/deep muscles in front block muscles behind them.
-      const hit = ray.intersectObject(root, true)[0];
+      // Bones block the tap; small non-gym muscles in front don't, so the gym muscle under them is picked.
+      const hits = ray.intersectObject(root, true);
+      const hit = hits.find((h) => h.object.name.startsWith('Bones') || groupOf(h.object.name));
       const g = hit ? groupOf(hit.object.name) : null;
       const cur = apiRef.current.selected;
       cb.current.onSelect && cb.current.onSelect(g && g !== cur ? g : null);

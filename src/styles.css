@@ -7,16 +7,16 @@
   --text: #f4f4f6;
   --muted: #a3a3b2;
   --faint: #6c6c7a;
-  /* Crimson & Gold (default) */
+  /* Crimson (default) */
   --accent: #d7333a;
   --accent-rgb: 215, 51, 58;
   --accent-soft: #ff7b7f;
   --on-accent: #ffffff;
   --accent-dim: #3a1517;
   --accent-mid: #8f2528;
-  --peach: #f2c46d;
-  --sel: #f0a91e;
-  --sel-rgb: 240, 169, 30;
+  --peach: #f2a0a4;
+  --sel: #ffffff;
+  --sel-rgb: 255, 255, 255;
   --on-sel: #0b0b0e;
   --glow-bg: #1f1013;
   --danger: #ff6b6b;
