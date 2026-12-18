@@ -1,63 +1,50 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, activityByDay, today, dateKey, addDays, parseKey, formatSet } from '../db';
+import { db, today, dateKey, addDays, parseKey } from '../db';
 import { BackIcon, NextIcon } from '../components/Icons';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-function streaks(map) {
-  const t = today();
-  // Current streak: counts back from today (or yesterday, if today isn't logged yet).
-  let d = map[t] ? t : addDays(t, -1);
-  let cur = 0;
-  while (map[d]) { cur++; d = addDays(d, -1); }
-  const days = Object.keys(map).sort();
-  let best = 0, run = 0, prev = null;
-  days.forEach((k) => {
-    run = prev && addDays(prev, 1) === k ? run + 1 : 1;
-    best = Math.max(best, run);
-    prev = k;
-  });
-  return { cur, best };
+function toggleDay(date, went) {
+  return went ? db.checkins.delete(date) : db.checkins.put({ date });
 }
+
+const plural = (n) => (n === 1 ? 'day' : 'days');
 
 export default function CalendarPage() {
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
-  const [sel, setSel] = useState(today());
-  const map = useLiveQuery(activityByDay, [], {});
+  const [sel, setSel] = useState(null);
+  const went = useLiveQuery(async () => new Set((await db.checkins.toArray()).map((c) => c.date)), [], new Set());
 
+  const t = today();
+  const wentToday = went.has(t);
   const first = new Date(ym.y, ym.m, 1);
   const offset = (first.getDay() + 6) % 7; // weeks start on Monday
   const nDays = new Date(ym.y, ym.m + 1, 0).getDate();
-  const t = today();
   const cells = [];
   for (let i = 0; i < offset; i++) cells.push(null);
   for (let n = 1; n <= nDays; n++) cells.push(dateKey(new Date(ym.y, ym.m, n)));
 
-  const monthPrefix = `${ym.y}-${String(ym.m + 1).padStart(2, '0')}`;
-  const monthCount = Object.keys(map).filter((k) => k.startsWith(monthPrefix)).length;
-  const { cur, best } = useMemo(() => streaks(map), [map]);
-  const yearCount = Object.keys(map).filter((k) => k.startsWith(String(now.getFullYear()))).length;
+  const monday = addDays(t, -((parseKey(t).getDay() + 6) % 7));
+  const all = [...went];
+  const weekCount = all.filter((k) => k >= monday && k <= t).length;
+  const monthCount = all.filter((k) => k.startsWith(t.slice(0, 7))).length;
+  const yearCount = all.filter((k) => k.startsWith(t.slice(0, 4))).length;
 
   // Last 22 weeks, Monday to Sunday columns, ending this week.
   const heat = useMemo(() => {
-    const mondayThisWeek = addDays(t, -((parseKey(t).getDay() + 6) % 7));
-    const start = addDays(mondayThisWeek, -21 * 7);
-    const out = [];
-    for (let i = 0; i < 22 * 7; i++) {
+    const start = addDays(monday, -21 * 7);
+    return Array.from({ length: 22 * 7 }, (_, i) => {
       const k = addDays(start, i);
-      const a = map[k];
-      const lvl = k > t ? -1 : a ? 1 : 0;
-      out.push({ k, lvl });
-    }
-    return out;
-  }, [map, t]);
+      return { k, c: k > t ? 'transparent' : went.has(k) ? 'var(--accent)' : '#1d1d24' };
+    });
+  }, [went, monday, t]);
 
   function shift(n) {
     const d = new Date(ym.y, ym.m + n, 1);
     setYm({ y: d.getFullYear(), m: d.getMonth() });
+    setSel(null);
   }
   const isCurrentMonth = ym.y === now.getFullYear() && ym.m === now.getMonth();
 
@@ -74,10 +61,15 @@ export default function CalendarPage() {
         </div>
       </header>
 
+      <button className={'btn' + (wentToday ? ' ghost' : '')} style={{ height: 58, fontSize: 17, borderRadius: 18 }}
+        onClick={() => toggleDay(t, wentToday)}>
+        {wentToday ? '✓ You went today · tap to undo' : 'I went to the gym today'}
+      </button>
+
       <div className="tiles">
-        <div className="tile"><b>{monthCount}<span> {monthCount === 1 ? 'day' : 'days'}</span></b><small>This month</small></div>
-        <div className="tile"><b style={{ color: 'var(--accent)' }}>{cur}<span> {cur === 1 ? 'day' : 'days'}</span></b><small>Current streak</small></div>
-        <div className="tile"><b>{best}<span> {best === 1 ? 'day' : 'days'}</span></b><small>Best streak</small></div>
+        <div className="tile"><b>{weekCount}<span> {plural(weekCount)}</span></b><small>This week</small></div>
+        <div className="tile"><b style={{ color: 'var(--accent)' }}>{monthCount}<span> {plural(monthCount)}</span></b><small>This month</small></div>
+        <div className="tile"><b>{yearCount}<span> {plural(yearCount)}</span></b><small>This year</small></div>
       </div>
 
       <section className="card" style={{ padding: '14px 12px' }}>
@@ -85,87 +77,46 @@ export default function CalendarPage() {
         <div className="cal-grid">
           {cells.map((k, i) => {
             if (!k) return <div key={'b' + i} />;
-            const a = map[k];
-            const cls = a ? (a.weights && a.cardio ? 'wc' : a.weights ? 'w' : a.cardio ? 'c' : 'k') : '';
+            const g = went.has(k);
             return (
               <button key={k}
-                className={`day ${cls} ${k === t ? 'today' : ''} ${k === sel ? 'sel' : ''} ${k > t ? 'future' : ''}`}
-                aria-label={parseKey(k).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (a ? ', gym day' : '')}
+                className={`day ${g ? 'w' : ''} ${k === t ? 'today' : ''} ${k === sel ? 'sel' : ''} ${k > t ? 'future' : ''}`}
+                disabled={k > t}
+                aria-label={parseKey(k).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (g ? ', went to the gym' : '')}
                 aria-pressed={k === sel}
-                onClick={() => setSel(k)}>
+                onClick={() => setSel(k === sel ? null : k)}>
                 {Number(k.slice(8))}
               </button>
             );
           })}
         </div>
         <div className="legend">
-          <span><i style={{ background: 'var(--accent)' }} />Gym day</span>
+          <span><i style={{ background: 'var(--accent)' }} />Went to the gym</span>
           <span><i style={{ border: '2px solid var(--text)' }} />Today</span>
         </div>
       </section>
 
-      <DayDetail date={sel} activity={map[sel]} />
+      {sel && sel !== t && (
+        <section className="card row between">
+          <div>
+            <b>{parseKey(sel).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b>
+            <div className="muted small">{went.has(sel) ? 'You went to the gym.' : 'Rest day.'}</div>
+          </div>
+          <button className={'btn small' + (went.has(sel) ? ' ghost' : '')} onClick={() => toggleDay(sel, went.has(sel))}>
+            {went.has(sel) ? 'Remove' : 'I went'}
+          </button>
+        </section>
+      )}
+      {!sel && <p className="muted small" style={{ margin: 0 }}>Forgot a day? Tap it in the calendar to mark it.</p>}
 
       <section>
         <div className="row between small" style={{ marginBottom: 8 }}>
-          <b>Last 22 weeks</b><span className="muted">{yearCount} gym days in {now.getFullYear()}</span>
+          <b>Last 22 weeks</b><span className="muted">{yearCount} gym {plural(yearCount)} in {now.getFullYear()}</span>
         </div>
-        <div className="heat" style={{ gridTemplateColumns: 'repeat(22, minmax(0, 1fr))' }} role="img" aria-label="How often you trained over the last 22 weeks">
-          {heat.map((h) => (
-            <div key={h.k} style={{ background: h.lvl < 0 ? 'transparent' : ['#1d1d24', 'var(--accent)'][h.lvl] }} />
-          ))}
+        <div className="heat" style={{ gridTemplateColumns: 'repeat(22, minmax(0, 1fr))' }} role="img" aria-label="Days you went to the gym over the last 22 weeks">
+          {heat.map((h) => <div key={h.k} style={{ background: h.c }} />)}
         </div>
       </section>
     </main>
   );
 }
-
-function DayDetail({ date, activity }) {
-  const info = useLiveQuery(async () => {
-    const sets = await db.sets.where('date').equals(date).toArray();
-    const cardio = await db.cardio.where('date').equals(date).toArray();
-    const exIds = [...new Set(sets.map((s) => s.exerciseId))];
-    const exs = await db.exercises.bulkGet(exIds);
-    const byEx = exIds.map((id, i) => {
-      const own = sets.filter((s) => s.exerciseId === id);
-      return { ex: exs[i], count: own.length, top: own.reduce((b, s) => (!b || (s.weight || s.seconds || 0) > (b.weight || b.seconds || 0) ? s : b), null) };
-    }).filter((r) => r.ex);
-    return { byEx, cardio };
-  }, [date]);
-  const label = date === today() ? 'Today' : parseKey(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const future = date > today();
-  const logged = info && (info.byEx.length || info.cardio.length);
-
-  async function toggleCheckin() {
-    if (activity && activity.checkin) await db.checkins.delete(date);
-    else await db.checkins.put({ date });
-  }
-
-  return (
-    <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div className="row between">
-        <b>{label}</b>
-        {!future && !logged && (
-          <button className="btn small" style={activity && activity.checkin ? {} : { background: 'var(--surface-2)', color: 'var(--text)' }} onClick={toggleCheckin}>
-            {activity && activity.checkin ? 'Went to the gym ✓' : 'I went to the gym'}
-          </button>
-        )}
-      </div>
-      {future && <span className="muted small">Nothing yet.</span>}
-      {!future && info && !logged && <span className="muted small">{activity && activity.checkin ? 'Marked as a gym day.' : 'Rest day. Log sets on a muscle page, or tap the button if you went.'}</span>}
-      {info && info.byEx.map((r) => (
-        <Link key={r.ex.id} to={'/muscle/' + encodeURIComponent(r.ex.muscle)} className="row between" style={{ minHeight: 30 }}>
-          <span><span style={{ color: 'var(--accent)', fontWeight: 700 }}>{r.ex.muscle}</span> · {r.ex.name}</span>
-          <span className="muted small">{r.count} {r.count === 1 ? 'set' : 'sets'} · {formatSet(r.ex, r.top)}</span>
-        </Link>
-      ))}
-      {info && info.cardio.map((c) => (
-        <div key={c.id} className="row between" style={{ minHeight: 30 }}>
-          <span><span style={{ color: 'var(--accent)', fontWeight: 700 }}>Cardio</span> · {c.type}</span>
-          <span className="muted small">{c.minutes} min{c.distance ? ` · ${c.distance} km` : ''}</span>
-        </div>
-      ))}
-    </section>
-  );
-}
-

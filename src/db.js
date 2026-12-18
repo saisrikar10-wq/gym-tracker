@@ -10,6 +10,23 @@ db.version(1).stores({
   checkins: 'date',
   settings: 'key',
 });
+// v2: an exercise stores what you're currently doing (weight/reps or time) directly,
+// and gym days come only from the calendar's "I went" button.
+db.version(2)
+  .stores({ exercises: '++id, muscle, createdAt, updatedAt' })
+  .upgrade(async (tx) => {
+    const sets = await tx.table('sets').toArray();
+    const latest = {};
+    sets.forEach((s) => { if (!latest[s.exerciseId] || s.ts > latest[s.exerciseId].ts) latest[s.exerciseId] = s; });
+    await tx.table('exercises').toCollection().modify((ex) => {
+      const s = latest[ex.id];
+      if (s) { ex.weight = s.weight; ex.reps = s.reps; ex.seconds = s.seconds; ex.updatedAt = s.ts; }
+      else ex.updatedAt = ex.createdAt;
+    });
+    // Days you logged sets on count as days you went.
+    const days = [...new Set(sets.map((s) => s.date))];
+    await tx.table('checkins').bulkPut(days.map((date) => ({ date })));
+  });
 
 export const MUSCLES = [
   'Chest', 'Shoulders', 'Traps', 'Biceps', 'Triceps', 'Forearms', 'Abs', 'Obliques', 'Neck',
@@ -40,8 +57,17 @@ export function addDays(k, n) {
   return dateKey(d);
 }
 
+export function hasValue(ex) {
+  return ex.kind === 'time' ? !!ex.seconds : ex.reps != null && ex.reps !== '';
+}
+
+// What you're currently doing for an exercise, e.g. "75 kg × 5".
+export function formatCurrent(ex) {
+  return hasValue(ex) ? formatSet(ex, ex) : 'Not set yet';
+}
+
 export function formatSet(ex, s) {
-  if (!s) return 'No sets yet';
+  if (!s) return 'Not set yet';
   if (ex.kind === 'time') return formatDuration(s.seconds);
   if (ex.kind === 'bodyweight') return `${s.weight ? '+' + trim(s.weight) + ' kg' : 'Bodyweight'} × ${s.reps}`;
   return `${trim(s.weight)} kg × ${s.reps}`;
@@ -76,16 +102,6 @@ export function setSetting(key, value) {
 
 export function requestPersistence() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-}
-
-// All days with any activity, as a map date -> { weights, cardio, checkin }
-export async function activityByDay() {
-  const map = {};
-  const touch = (d) => (map[d] ||= { weights: false, cardio: false, checkin: false });
-  (await db.sets.toArray()).forEach((s) => (touch(s.date).weights = true));
-  (await db.cardio.toArray()).forEach((c) => (touch(c.date).cardio = true));
-  (await db.checkins.toArray()).forEach((c) => (touch(c.date).checkin = true));
-  return map;
 }
 
 export async function exportBackup() {

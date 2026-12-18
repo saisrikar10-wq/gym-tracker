@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import BodyViewer from '../body/BodyViewer';
-import { db, formatSet } from '../db';
+import { db, formatCurrent } from '../db';
 import { GearIcon, SpinIcon, TapIcon } from '../components/Icons';
 
 function useMuscleSummary(muscle) {
@@ -10,10 +10,9 @@ function useMuscleSummary(muscle) {
     if (!muscle) return null;
     const exercises = await db.exercises.where('muscle').equals(muscle).toArray();
     if (!exercises.length) return { count: 0 };
-    const sets = await db.sets.where('muscle').equals(muscle).sortBy('ts');
-    const last = sets[sets.length - 1];
-    const ex = last ? exercises.find((e) => e.id === last.exerciseId) : exercises[0];
-    return { count: exercises.length, line: ex ? `${ex.name} · ${formatSet(ex, last && last.exerciseId === ex.id ? last : null)}` : '' };
+    const ex = exercises.reduce((a, b) => ((b.updatedAt || 0) > (a.updatedAt || 0) ? b : a));
+    const more = exercises.length > 1 ? ` · +${exercises.length - 1} more` : '';
+    return { count: exercises.length, line: `${ex.name} · ${formatCurrent(ex)}${more}` };
   }, [muscle]);
 }
 
