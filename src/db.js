@@ -16,7 +16,7 @@ export const MUSCLES = [
   'Lats', 'Upper back', 'Lower back', 'Glutes', 'Quads', 'Hamstrings', 'Adductors', 'Calves', 'Shins',
 ];
 
-export const CARDIO_TYPES = ['Run', 'Walk', 'Bike', 'Row', 'Stairs', 'Swim', 'Other'];
+export const CARDIO_TYPES = ['Run', 'Walk', 'Incline walk', 'StairMaster', 'Elliptical', 'Bike', 'Row', 'Swim', 'Other'];
 
 export function today() {
   return dateKey(new Date());

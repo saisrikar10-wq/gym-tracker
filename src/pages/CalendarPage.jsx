@@ -100,7 +100,7 @@ export default function CalendarPage() {
         </div>
         <div className="legend">
           <span><i style={{ background: 'var(--accent)' }} />Weights</span>
-          <span><i style={{ background: 'var(--lime)' }} />Cardio</span>
+          <span><i style={{ background: 'var(--peach)' }} />Cardio</span>
           <span><i style={{ background: '#5a2418' }} />Went (no log)</span>
           <span><i style={{ border: '2px solid var(--text)' }} />Today</span>
         </div>
@@ -163,7 +163,7 @@ function DayDetail({ date, activity }) {
       ))}
       {info && info.cardio.map((c) => (
         <div key={c.id} className="row between" style={{ minHeight: 30 }}>
-          <span><span style={{ color: 'var(--lime)', fontWeight: 700 }}>Cardio</span> · {c.type}</span>
+          <span><span style={{ color: 'var(--peach)', fontWeight: 700 }}>Cardio</span> · {c.type}</span>
           <span className="muted small">{c.minutes} min{c.distance ? ` · ${c.distance} km` : ''}</span>
         </div>
       ))}

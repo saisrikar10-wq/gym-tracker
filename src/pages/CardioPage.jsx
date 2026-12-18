@@ -6,6 +6,8 @@ import Sheet from '../components/Sheet';
 
 const TIMER_KEY = 'gym-cardio-timer';
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const BADGE = { Run: 'RUN', Walk: 'WALK', 'Incline walk': 'INCL', Bike: 'BIKE', Row: 'ROW', StairMaster: 'STAIR', Stairs: 'STAIR', Elliptical: 'ELLIP', Swim: 'SWIM' };
+const badge = (t) => BADGE[t] || t.slice(0, 4).toUpperCase();
 
 export default function CardioPage() {
   const [filter, setFilter] = useState('All');
@@ -54,7 +56,7 @@ export default function CardioPage() {
   }
 
   return (
-    <main className="page" style={{ background: 'radial-gradient(90% 40% at 30% 10%, #141a08 0%, rgba(11,11,14,0) 65%)' }}>
+    <main className="page" style={{ background: 'radial-gradient(90% 40% at 30% 10%, #1c1115 0%, rgba(11,11,14,0) 65%)' }}>
       <header className="row between" style={{ alignItems: 'flex-end' }}>
         <div>
           <div className="eyebrow">This week</div>
@@ -62,22 +64,22 @@ export default function CardioPage() {
         </div>
         <div className="row" style={{ gap: 8 }}>
           <button className="icon-btn" aria-label="Log a cardio session" onClick={() => { setPrefill(null); setLogOpen(true); }}><PlusIcon /></button>
-          {!timer && <button className="btn lime" onClick={startTimer}><PlayIcon />Start</button>}
+          {!timer && <button className="btn" onClick={startTimer}><PlayIcon />Start</button>}
         </div>
       </header>
 
       {timer && (
-        <section className="card row" style={{ borderColor: 'var(--lime)', boxShadow: '0 0 24px rgba(198,244,50,.15)' }}>
+        <section className="card row" style={{ borderColor: 'var(--accent)', boxShadow: '0 0 24px rgba(255,90,54,.15)' }}>
           <div className="grow">
             <div className="muted small">{timer.type} in progress</div>
-            <div style={{ font: "700 30px 'Space Grotesk', sans-serif", color: 'var(--lime)' }}>{formatDuration((Date.now() - timer.start) / 1000)}</div>
+            <div style={{ font: "700 30px 'Space Grotesk', sans-serif", color: 'var(--accent)' }}>{formatDuration((Date.now() - timer.start) / 1000)}</div>
           </div>
           <div className="chips" style={{ maxWidth: 150, justifyContent: 'flex-end' }}>
             <select className="chip" aria-label="Activity" value={timer.type} onChange={(e) => { const v = { ...timer, type: e.target.value }; localStorage.setItem(TIMER_KEY, JSON.stringify(v)); setTimer(v); }}>
               {CARDIO_TYPES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
-          <button className="btn lime" onClick={stopTimer}>Stop</button>
+          <button className="btn" onClick={stopTimer}>Stop</button>
         </section>
       )}
 
@@ -85,8 +87,8 @@ export default function CardioPage() {
         <button onClick={() => setGoalOpen(true)} aria-label={`${weekMin} of ${goal} minutes this week. Change goal`} style={{ position: 'relative', width: 136, height: 136, flex: 'none', background: 'none', border: 0, padding: 0 }}>
           <svg width="136" height="136" viewBox="0 0 136 136" aria-hidden="true">
             <circle cx="68" cy="68" r={R} fill="none" stroke="#24242c" strokeWidth="12" />
-            <circle cx="68" cy="68" r={R} fill="none" stroke="#C6F432" strokeWidth="12" strokeLinecap="round"
-              strokeDasharray={`${frac * C} ${C}`} transform="rotate(-90 68 68)" style={{ filter: 'drop-shadow(0 0 6px rgba(198,244,50,.5))', transition: 'stroke-dasharray .6s' }} />
+            <circle cx="68" cy="68" r={R} fill="none" stroke="#FF5A36" strokeWidth="12" strokeLinecap="round"
+              strokeDasharray={`${frac * C} ${C}`} transform="rotate(-90 68 68)" style={{ filter: 'drop-shadow(0 0 6px rgba(255,90,54,.5))', transition: 'stroke-dasharray .6s' }} />
           </svg>
           <span style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             <b style={{ font: "700 30px 'Space Grotesk', sans-serif", lineHeight: 1 }}>{weekMin}</b>
@@ -102,7 +104,7 @@ export default function CardioPage() {
 
       <div className="chips">
         {['All', ...CARDIO_TYPES].map((c) => (
-          <button key={c} className={'chip lime' + (filter === c ? ' on' : '')} onClick={() => setFilter(c)}>{c}</button>
+          <button key={c} className={'chip' + (filter === c ? ' on' : '')} onClick={() => setFilter(c)}>{c}</button>
         ))}
       </div>
 
@@ -110,7 +112,7 @@ export default function CardioPage() {
         <div className="muted small" style={{ marginBottom: 10 }}>Minutes per day</div>
         <div className="row" style={{ alignItems: 'flex-end', height: 70, gap: 10 }}>
           {perDay.map((d) => (
-            <div key={d.k} className="grow" title={`${d.min} min`} style={{ height: Math.max(4, (d.min / maxDay) * 70), borderRadius: 6, background: d.k > t ? '#1a1a20' : d.min ? 'var(--lime)' : '#24242c' }} />
+            <div key={d.k} className="grow" title={`${d.min} min`} style={{ height: Math.max(4, (d.min / maxDay) * 70), borderRadius: 6, background: d.k > t ? '#1a1a20' : d.min ? 'var(--accent)' : '#24242c' }} />
           ))}
         </div>
         <div className="row muted" style={{ gap: 10, marginTop: 6, fontSize: 11 }}>
@@ -123,8 +125,8 @@ export default function CardioPage() {
         {shown.length === 0 && <div className="empty">No {filter === 'All' ? 'cardio' : filter.toLowerCase()} sessions yet. Tap Start to time one, or + to log one.</div>}
         {shown.map((c) => (
           <div key={c.id} className="item">
-            <div style={{ width: 40, height: 40, borderRadius: 11, background: '#222a10', color: 'var(--lime)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 11px 'Space Grotesk', sans-serif", flex: 'none' }}>
-              {c.type.slice(0, 4).toUpperCase()}
+            <div style={{ width: 40, height: 40, borderRadius: 11, background: '#2a1410', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 11px 'Space Grotesk', sans-serif", flex: 'none' }}>
+              {badge(c.type)}
             </div>
             <div className="grow">
               <div className="name">{c.type}</div>
@@ -171,7 +173,7 @@ function LogCardio({ open, prefill, onClose }) {
       <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <h2 style={{ fontSize: 22 }}>Log cardio</h2>
         <div className="chips">
-          {CARDIO_TYPES.map((c) => <button type="button" key={c} className={'chip lime' + (type === c ? ' on' : '')} onClick={() => setType(c)}>{c}</button>)}
+          {CARDIO_TYPES.map((c) => <button type="button" key={c} className={'chip' + (type === c ? ' on' : '')} onClick={() => setType(c)}>{c}</button>)}
         </div>
         <div className="row" style={{ gap: 8 }}>
           <label className="field">Minutes<input className="input" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value.replace(/\D/g, ''))} /></label>
@@ -180,7 +182,7 @@ function LogCardio({ open, prefill, onClose }) {
         <label className="field">Date<input type="date" className="input text" value={date} max={today()} onChange={(e) => setDate(e.target.value || today())} /></label>
         <div className="row">
           <button type="button" className="btn ghost grow" onClick={onClose}>Cancel</button>
-          <button className="btn lime grow" disabled={!(Number(minutes) > 0)}>Save</button>
+          <button className="btn grow" disabled={!(Number(minutes) > 0)}>Save</button>
         </div>
       </form>
     </Sheet>
@@ -204,7 +206,7 @@ function GoalSheet({ open, goal, onClose }) {
         <span className="muted small">Health guidelines suggest at least 150 minutes of moderate cardio a week.</span>
         <div className="row">
           <button type="button" className="btn ghost grow" onClick={onClose}>Cancel</button>
-          <button className="btn lime grow" disabled={!(Number(v) > 0)}>Save</button>
+          <button className="btn grow" disabled={!(Number(v) > 0)}>Save</button>
         </div>
       </form>
     </Sheet>

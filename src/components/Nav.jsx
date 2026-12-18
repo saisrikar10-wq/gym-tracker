@@ -8,7 +8,7 @@ export default function Nav() {
     <nav className="nav" aria-label="Main">
       <NavLink to="/" className={bodyActive ? 'active' : ''} end><BodyIcon />Body</NavLink>
       <NavLink to="/calendar"><CalIcon />Calendar</NavLink>
-      <NavLink to="/cardio" className={({ isActive }) => (isActive ? 'active cardio' : '')}><PulseIcon />Cardio</NavLink>
+      <NavLink to="/cardio"><PulseIcon />Cardio</NavLink>
     </nav>
   );
 }

@@ -44,7 +44,7 @@ export default function SettingsPage() {
           <button className="btn ghost grow" onClick={() => fileRef.current.click()}>Restore</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restore} />
         </div>
-        {msg && <span className="small" style={{ color: 'var(--lime)' }}>{msg}</span>}
+        {msg && <span className="small" style={{ color: 'var(--peach)' }}>{msg}</span>}
       </section>
 
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
