@@ -131,6 +131,7 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
           if (!o.isMesh) return;
           const g = groupOf(o.name);
           if (o.name.startsWith('Bones')) o.material = boneMat;
+          else if (o.name.startsWith('Under')) o.material = muscleMat; // hidden-ish muscles: never lit or tapped
           else if (g) {
             o.material = muscleMat;
             (groups[g] ||= []).push(o);
@@ -155,6 +156,8 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
         controls.update();
         if (!reduceMotion) intro = { start: performance.now(), dist, y: camera.position.y };
         applySelection(apiRef.current?.selected ?? null);
+        // Dev-only hook for visual test scripts (stripped from production builds).
+        if (import.meta.env.DEV) window.__body = { THREE, root, camera, renderer, scene, controls, dist, groups, applySelection, stopAuto };
         cb.current.onReady && cb.current.onReady();
       })
       .catch((e) => {
