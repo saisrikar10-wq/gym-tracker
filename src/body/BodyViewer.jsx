@@ -98,8 +98,6 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.rotateSpeed = 0.9;
-    controls.minPolarAngle = Math.PI * 0.18;
-    controls.maxPolarAngle = Math.PI * 0.82;
     // On load the body does one smooth turn and stops facing you (skipped with Reduce Motion).
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let intro = null; // { start, dist, y }
@@ -154,6 +152,8 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
         controls.minDistance = dist * 0.3;
         controls.maxDistance = dist * 1.4;
         controls.update();
+        // Spin sideways only: lock the up/down tilt at the starting eye level.
+        controls.minPolarAngle = controls.maxPolarAngle = controls.getPolarAngle();
         if (!reduceMotion) intro = { start: performance.now(), dist, y: camera.position.y };
         applySelection(apiRef.current?.selected ?? null);
         // Dev-only hook for visual test scripts (stripped from production builds).

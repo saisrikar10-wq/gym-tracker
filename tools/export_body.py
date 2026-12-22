@@ -23,7 +23,7 @@ GROUPS = [
     ('Abs', ['rectus abdominis', 'pyramidalis']),
     ('Obliques', ['external oblique', 'internal oblique', 'serratus anterior', 'abdominal oblique']),
     ('Glutes', ['gluteus', 'tensor fasciae latae', 'piriformis']),
-    ('Quads', ['rectus femoris', 'vastus', 'sartorius']),
+    ('Quads', ['rectus femoris', 'vastus', 'sartorius', 'iliotibial']),
     ('Hamstrings', ['biceps femoris', 'semitendinosus', 'semimembranosus']),
     ('Adductors', ['adductor longus', 'adductor brevis', 'adductor magnus', 'gracilis', 'pectineus']),
     ('Calves', ['gastrocnemius', 'soleus', 'plantaris', 'flexor digitorum longus', 'flexor hallucis longus', 'tibialis posterior']),
@@ -130,6 +130,10 @@ CUTS = {
     'Shins': (lambda c: c.z < 0.10, 'Under'),
     'Hamstrings': (lambda c: c.z < 0.47, 'Under'),
     'Biceps': (lambda c: c.z > 1.38, 'Under'),
+    # The serratus part that wraps behind the ribs under the shoulder blade.
+    'Obliques': (lambda c: c.y > 0.03 and c.z > 1.1, 'Under'),
+    # Neck muscles running down under the traps to the upper back.
+    'Neck': (lambda c: c.y > 0.04 and c.z < 1.46, 'Under'),
     'Lats': (over_erectors, 'Lower back'),
 }
 
