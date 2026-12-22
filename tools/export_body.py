@@ -1,11 +1,18 @@
 # Builds public/body.glb from Z-Anatomy Startup.blend (CC BY-SA 4.0). Run with Blender 3.1+:
-#   Blender -b Startup.blend --python tools/export_body.py -- public/body.glb 0.25 0.04 0.06
-import bpy, bmesh, re, sys, json
+#   Blender -b Startup.blend --python tools/export_body.py -- public/body.glb 0.25 0.04 0.06 tools/fringe.json
+# fringe.json (optional) lists points on the final, simplified mesh of each group that only ever
+# show up as tiny isolated specks when that group is lit (found by rendering it from 48 angles
+# around the body). Faces under those points are moved to the plain "Under" layer so a lit
+# muscle never flickers with stray bits as the body spins.
+import bpy, bmesh, re, sys, json, os
+from mathutils import kdtree, geometry
 
 OUT = sys.argv[sys.argv.index('--') + 1]
 MUSCLE_RATIO = float(sys.argv[sys.argv.index('--') + 2])
 BONE_RATIO = float(sys.argv[sys.argv.index('--') + 3])
 OTHER_RATIO = float(sys.argv[sys.argv.index('--') + 4])
+_a = sys.argv[sys.argv.index('--') + 1:]
+FRINGE = json.load(open(_a[4])) if len(_a) > 4 and os.path.exists(_a[4]) else {}
 
 GROUPS = [
     ('Chest', ['pectoralis major', 'pectoralis minor']),
@@ -169,8 +176,36 @@ for o in muscles:
 for o in bones:
     add(o, 'Bones', BONE_RATIO)
 
+def split_fringe(bm, pts):
+    # Faces containing a fringe point (within 1.5 mm of the surface) leave the group.
+    if not pts:
+        return []
+    kd = kdtree.KDTree(len(pts))
+    for i, p in enumerate(pts):
+        kd.insert(p, i)
+    kd.balance()
+    out = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        r = max((v.co - c).length for v in f.verts) + 0.002
+        vs = [v.co for v in f.verts]
+        hit = False
+        for co, i, d in kd.find_range(c, r):
+            if abs(geometry.distance_point_to_plane(co, vs[0], f.normal)) > 0.0015:
+                continue
+            for k in range(1, len(vs) - 1):
+                if geometry.intersect_point_tri(co, vs[0], vs[k], vs[k + 1]):
+                    hit = True
+                    break
+            if hit:
+                break
+        if hit:
+            out.append(f)
+    return out
+
 bpy.context.view_layer.update()
 final = []
+fringe_bm = bmesh.new()
 for key, objs in buckets.items():
     bm = bmesh.new()
     deps = bpy.context.evaluated_depsgraph_get()
@@ -181,6 +216,18 @@ for key, objs in buckets.items():
         bpy.data.meshes.remove(m)
     for t in objs:
         bpy.data.objects.remove(t)
+    fr = split_fringe(bm, FRINGE.get(key.split('|')[0], []))
+    if fr:
+        tmp_me = bpy.data.meshes.new('fr')
+        sub = bmesh.new(); sub.from_mesh(tmp_me)
+        bm2 = bm.copy()
+        keep = set(f.index for f in fr)
+        bm2.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm2, geom=[f for f in bm2.faces if f.index not in keep], context='FACES')
+        bm2.to_mesh(tmp_me); fringe_bm.from_mesh(tmp_me)
+        bm2.free(); sub.free(); bpy.data.meshes.remove(tmp_me)
+        bmesh.ops.delete(bm, geom=fr, context='FACES')
+        print('fringe', key, len(fr))
     me = bpy.data.meshes.new(key)
     bm.to_mesh(me)
     bm.free()
@@ -190,6 +237,16 @@ for key, objs in buckets.items():
     holder.objects.link(ob)
     final.append(ob)
     print(key, len(me.polygons))
+
+if len(fringe_bm.faces):
+    me = bpy.data.meshes.new('Under_fringe')
+    fringe_bm.to_mesh(me)
+    for p in me.polygons:
+        p.use_smooth = True
+    ob = bpy.data.objects.new('Under_fringe', me)
+    holder.objects.link(ob)
+    final.append(ob)
+fringe_bm.free()
 
 json.dump({k: sorted(v) for k, v in stats.items()}, open(OUT + '.groups.json', 'w'), indent=1)
 

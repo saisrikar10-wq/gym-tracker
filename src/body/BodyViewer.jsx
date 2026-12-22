@@ -42,12 +42,17 @@ const glowMat = new THREE.MeshPhysicalMaterial({
   clearcoat: 0.4, clearcoatRoughness: 0.3,
 });
 // The anatomy model has neighbouring muscles (e.g. the oblique's top edge) poking a few mm
-// through others. Pull the lit muscle's depth ~1.3 cm toward the camera so those slivers
-// can't show through it. Screen position is unchanged: only the depth test moves.
+// through others. Pull the lit muscle's depth 7 mm toward the camera so those slivers can't
+// show through it. Screen position is unchanged: only the depth test moves. The lats are the
+// exception: the traps lie right on top of them, and any pull makes the lats speckle through.
+const GLOW_BIAS = 0.007;
+const NO_BIAS = new Set(['Lats']);
+const glowBias = { value: GLOW_BIAS };
 glowMat.onBeforeCompile = (shader) => {
-  shader.vertexShader = shader.vertexShader.replace(
+  shader.uniforms.glowBias = glowBias;
+  shader.vertexShader = 'uniform float glowBias;\n' + shader.vertexShader.replace(
     '#include <project_vertex>',
-    '#include <project_vertex>\ngl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz) * 0.007, 1.0);'
+    '#include <project_vertex>\ngl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz) * glowBias, 1.0);'
   );
 };
 
@@ -86,10 +91,12 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
     const fill = new THREE.DirectionalLight('#dfe6ff', 0.6);
     fill.position.set(-3, 0.5, 1);
     camera.add(fill);
-    const rim = new THREE.DirectionalLight('#ff7a50', 1.8);
+    // Back lights stay neutral: a tinted rim made plain muscle edges glow orange as they turned,
+    // which looked like stray bits lighting up.
+    const rim = new THREE.DirectionalLight('#fff1ea', 1.4);
     rim.position.set(-2.5, 1.5, -6);
     camera.add(rim);
-    const rim2 = new THREE.DirectionalLight('#8fb0ff', 0.9);
+    const rim2 = new THREE.DirectionalLight('#eef2ff', 0.8);
     rim2.position.set(2.5, 1, -6);
     camera.add(rim2);
 
@@ -157,7 +164,7 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
         if (!reduceMotion) intro = { start: performance.now(), dist, y: camera.position.y };
         applySelection(apiRef.current?.selected ?? null);
         // Dev-only hook for visual test scripts (stripped from production builds).
-        if (import.meta.env.DEV) window.__body = { THREE, root, camera, renderer, scene, controls, dist, groups, applySelection, stopAuto };
+        if (import.meta.env.DEV) window.__body = { glowBias, THREE, root, camera, renderer, scene, controls, dist, groups, applySelection, stopAuto };
         cb.current.onReady && cb.current.onReady();
       })
       .catch((e) => {
@@ -175,6 +182,7 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
     window.addEventListener('themechange', applyThemeColour);
 
     function applySelection(sel) {
+      glowBias.value = NO_BIAS.has(sel) ? 0 : GLOW_BIAS;
       for (const [g, meshes] of Object.entries(groups)) {
         meshes.forEach((m) => (m.material = g === sel ? glowMat : muscleMat));
       }
@@ -220,6 +228,9 @@ export default function BodyViewer({ selected, onSelect, onReady, onError }) {
         if (k >= 1) intro = null;
       }
       controls.update();
+      // The reflection map would otherwise stay put in the world and slide across the body as
+      // it spins. Turn it with the camera so the body looks lit the same from every side.
+      scene.environmentRotation.y = controls.getAzimuthalAngle();
       renderer.render(scene, camera);
     };
     loop();
